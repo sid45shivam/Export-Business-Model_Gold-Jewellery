@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#231e17" />
+  <meta name="description" content="Interactive six-step Trade Analytics export simulator for 22K unstudded gold jewellery (HS 7113.19 / 7113.19.11): RCA, weighted market scorecard, unit economics, break-even, and UK CETA readiness." />
+  <meta property="og:title" content="22K Gold Jewellery (HS 7113.19.11) Export Business Model" />
+  <meta property="og:description" content="Live reactive export plan simulator by Siddharth Shivam (DM271078) using ITC Trade Map 2025 & MacMap 2026 data." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317140f'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23ecc977' stroke-width='4'/%3E%3Ctext x='32' y='37' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='16' fill='%23ecc977'%3E916%3C/text%3E%3C/svg%3E" />
+  <title>22K Gold Jewellery (HS 7113.19 / 7113.19.11) Export Prototype</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow">Trade Analytics · Export Business Model · Siddharth Shivam (DM271078) · Gold Jewellery</div>
+        <h1>22K Gold Jewellery (HS 7113.19 / 7113.19.11): an export plan you can play with</h1>
+        <p class="subtitle">
+          Interactive six-step prototype of our 22K unstudded gold jewellery export business model (SEEPZ Mumbai → UK).
+          Change any weight, volume, price, cost, or readiness check below and the export manifest updates live.
+        </p>
+        <p class="attribution">
+          Sources: ITC Trade Map (2025 Direct Customs Data) &amp; ITC MacMap (2026 Tariff/NTM Schedule).
+          Base plan calibrated to Year-1 UK B2B launch (10g 22K 916 unstudded bridal/heritage SKU, India ITC-HS 7113.19.11).
+        </p>
+        <div class="hero-actions">
+          <button type="button" id="resetBtn" class="btn-outline">Reset to base plan</button>
+          <span class="pill-note" id="activePresetBadge">Profile: Base (Balanced)</span>
+        </div>
+      </div>
+
+      <aside class="manifest-card" aria-label="Live Export Plan Manifest" aria-live="polite">
+        <div class="manifest-top">
+          <div>
+            <div class="manifest-kicker">Export plan · Year 1</div>
+            <div class="manifest-title">22K Gold Jewellery (HS 7113.19.11)</div>
+            <div class="manifest-sub" id="manifestSkuSub">10g 22K Unstudded (916) · India HS-8 7113.19.11 · B2B FOB</div>
+          </div>
+          <div class="seal" aria-hidden="true">
+            <span>7113.19.11</span>
+            <strong>INDIA #2</strong>
+            <span>916 GOLD</span>
+          </div>
+        </div>
+
+        <hr class="manifest-divider" />
+
+        <div class="manifest-grid">
+          <div class="kpi">
+            <span class="kpi-label">Ship to (Primary)</span>
+            <span class="kpi-val" id="cardMarket">United Kingdom</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Edge (RCA · Value-Add)</span>
+            <span class="kpi-val" id="cardEdge">5.20 · 1.70×</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Volume this year</span>
+            <span class="kpi-val" id="cardVolume">1,680 pcs (16.8 kg)</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Export revenue</span>
+            <span class="kpi-val" id="cardRevenue">$1,932,000</span>
+            <span class="kpi-sub" id="cardRevenueInr">≈ ₹16.62 cr (@ ₹86/$)</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Profit (base case)</span>
+            <span class="kpi-val accent-green" id="cardProfit">+$132,000</span>
+            <span class="kpi-sub" id="cardProfitInr">≈ ₹1.14 cr</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Break-even</span>
+            <span class="kpi-val" id="cardBreakeven">800 pcs (47.6%)</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Worst-case (Stress 2)</span>
+            <span class="kpi-val accent-red" id="cardWorstCase">-$5,340</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Ready for the border</span>
+            <span class="kpi-val" id="cardReady">0%</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <nav class="step-nav-wrap" aria-label="Six steps">
+    <div class="container">
+      <div class="step-nav" role="tablist">
+        <button type="button" class="step-tab active" role="tab" aria-selected="true" data-step="product">
+          <span class="step-num">1</span> Product &amp; code
+        </button>
+        <button type="button" class="step-tab" role="tab" aria-selected="false" data-step="edge">
+          <span class="step-num">2</span> Prove the edge
+        </button>
+        <button type="button" class="step-tab" role="tab" aria-selected="false" data-step="markets">
+          <span class="step-num">3</span> Pick the market
+        </button>
+        <button type="button" class="step-tab" role="tab" aria-selected="false" data-step="volume">
+          <span class="step-num">4</span> How much
+        </button>
+        <button type="button" class="step-tab" role="tab" aria-selected="false" data-step="money">
+          <span class="step-num">5</span> Money &amp; risk
+        </button>
+        <button type="button" class="step-tab" role="tab" aria-selected="false" data-step="access">
+          <span class="step-num">6</span> Can we get in?
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- STEP 1: PRODUCT & CODE -->
+    <section id="panel-product" class="step-panel active" role="tabpanel">
+      <div class="section-head">
+        <div class="step-kicker">Step 1 · What &amp; Why Us</div>
+        <h2>Find the product's address &amp; India's global standing</h2>
+        <p class="section-lead">
+          India holds Global Rank #2 in HS 711319 ($12.30B, 9.12% world share), but faces a thin &lt;2% lead over Italy ($12.24B) and China ($12.10B) plus high destination concentration.
+        </p>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-box">
+          <div class="stat-label">India 2025 Exports (HS 711319)</div>
+          <div class="stat-value gold">$12.30B</div>
+          <div class="stat-note">9.12% of $134.92B world · Rank #2</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Competitiveness (Balassa RCA)</div>
+          <div class="stat-value green">5.20</div>
+          <div class="stat-note">9.12% product ÷ 1.75% all-goods (&gt;4 = strong)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">India Unit Value vs. World Avg</div>
+          <div class="stat-value gold">$106.06 / g</div>
+          <div class="stat-note">1.70× Top-9 exporter avg ($62.26/g; 72.9% world)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Destination Concentration (HHI)</div>
+          <div class="stat-value amber">0.56 (High)</div>
+          <div class="stat-note">UAE (51.4%) + USA (21.1%) = 72.5% of exports</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>Product classification ladder (HS 711319)</h3>
+          <div class="hs-ladder" style="margin-bottom: 0;">
+            <div class="hs-level l1">
+              <span class="hs-code">71</span>
+              <div>
+                <strong>Chapter 71</strong>
+                <p>Natural or cultured pearls, precious or semi-precious stones, precious metals &amp; articles thereof.</p>
+              </div>
+            </div>
+            <div class="hs-level l2">
+              <span class="hs-code">7113</span>
+              <div>
+                <strong>Heading 7113</strong>
+                <p>Articles of jewellery and parts thereof, of precious metal or of metal clad with precious metal.</p>
+              </div>
+            </div>
+            <div class="hs-level l3">
+              <span class="hs-code">7113.19</span>
+              <div>
+                <strong>6-Digit International Line (HS 7113.19)</strong>
+                <p>Precious-metal jewellery &amp; parts other than silver (includes ~2.3% platinum in India, though gold dominates).</p>
+              </div>
+            </div>
+            <div class="hs-level l4">
+              <span class="hs-code gold-badge">7113.19.11</span>
+              <div>
+                <strong>Of gold: Unstudded (India HS-8 · 40.4% of India's gold line)</strong>
+                <p>Handcrafted 22K (916 purity) unstudded gold bridal &amp; heritage jewellery — necklaces, bangles &amp; festive sets (10g avg piece), made in SEEPZ Mumbai.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Global Exporter Ranking (2025, HS 711319)</h3>
+          <p class="card-sub">World total imports/exports: $134.92B · Top-9 exporters represent 72.9% of world trade at $62.26/g weighted average.</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Exporter</th>
+                  <th class="num">2025 Value</th>
+                  <th class="num">World Share</th>
+                  <th class="num">Unit Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>#1</td>
+                  <td>Switzerland</td>
+                  <td class="num">$15.19B</td>
+                  <td class="num">11.26%</td>
+                  <td class="num">$379.8/g</td>
+                </tr>
+                <tr class="highlight-row">
+                  <td>#2</td>
+                  <td><strong>India (Us)</strong></td>
+                  <td class="num"><strong>$12.30B</strong></td>
+                  <td class="num"><strong>9.12%</strong></td>
+                  <td class="num"><strong>$106.1/g</strong></td>
+                </tr>
+                <tr>
+                  <td>#3</td>
+                  <td>Italy</td>
+                  <td class="num">$12.24B</td>
+                  <td class="num">9.07%</td>
+                  <td class="num">$46.4/g</td>
+                </tr>
+                <tr>
+                  <td>#4</td>
+                  <td>China</td>
+                  <td class="num">$12.10B</td>
+                  <td class="num">8.97%</td>
+                  <td class="num">$108.1/g</td>
+                </tr>
+                <tr>
+                  <td>#5</td>
+                  <td>United States</td>
+                  <td class="num">$11.19B</td>
+                  <td class="num">8.29%</td>
+                  <td class="num">$55.4/g</td>
+                </tr>
+                <tr>
+                  <td>#7</td>
+                  <td>Türkiye</td>
+                  <td class="num">$9.53B</td>
+                  <td class="num">7.06%</td>
+                  <td class="num">$30.0/g</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="footnote">Note: Switzerland's $379.8/g reflects ultra-luxury watchmaking/high-jewellery houses; Italy ($46.4/g) and Türkiye ($30.0/g) export higher shares of lower-karat / machine-cast chains.</p>
+        </div>
+      </div>
+
+      <div class="three-col" style="margin-top: 1.25rem;">
+        <div class="card insight-card">
+          <h4>What exactly are we exporting? (HS 7113.19 | India ITC-HS 7113.19.11)</h4>
+          <p>
+            Handcrafted 22K (916 purity) unstudded gold bridal &amp; heritage jewellery—necklaces, bangles, and festive sets (10g avg piece), made in SEEPZ Mumbai. Global comparisons use HS 711319 (precious-metal jewellery excl. silver; ~2.3% platinum in India, gold dominates; <strong>7113.19.11</strong> is India's #1 gold line at <strong>40.4%</strong>).
+          </p>
+        </div>
+
+        <div class="card insight-card">
+          <h4>Does India have an edge? Yes — strong comparative &amp; value-add advantage</h4>
+          <p>
+            India ranks #2 globally ($12.30B, 9.12% share) with a Balassa RCA of <strong>5.20</strong> (&gt;4 signals strong export specialization) and commands <strong>$106.06/g</strong>—a <strong>1.70×</strong> price premium over the Top-9 exporter average ($62.26/g)—driven by intricate 22K hand-craftsmanship and SEEPZ manufacturing scale.
+          </p>
+        </div>
+
+        <div class="card insight-card">
+          <h4>Key trade data caveats &amp; strategic implications</h4>
+          <ul>
+            <li><strong>Gold Price vs. Volume:</strong> India's 5Y export value grew <strong>+10%/yr</strong>, but tonnage fell <strong>−3%/yr</strong> (116t in 2025) — rising bullion prices inflate headline growth.</li>
+            <li><strong>Craftsmanship Premium:</strong> India's <strong>$106.1/g</strong> unit value (1.70× Top-9 avg) reflects handcrafted 22K bridal &amp; heritage work vs. machine-cast peers.</li>
+            <li><strong>Concentration Imperative:</strong> Rank #2 lead over Italy ($12.24B) &amp; China ($12.10B) is <strong>&lt;2%</strong>, and <strong>72.5%</strong> relies on UAE/USA — diversification is urgent.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: PROVE THE EDGE -->
+    <section id="panel-edge" class="step-panel" role="tabpanel">
+      <div class="section-head">
+        <div class="step-kicker">Step 2 · Competitive Advantage &amp; Rivals</div>
+        <h2>Do we have an edge?</h2>
+        <p class="section-lead">
+          Test India's Balassa Revealed Comparative Advantage (RCA), craftsmanship value-add premium, and structural rivals measured by Chapter 71 Export Similarity Index (ESI).
+        </p>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>Revealed Comparative Advantage (RCA)</h3>
+          <p class="card-sub">Balassa RCA = (India's share of world HS 711319 exports) ÷ (India's share of all world goods exports). Values &gt;4 indicate strong comparative advantage.</p>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="shP">India's share of world HS 711319 exports (%)</label>
+              <input type="number" id="shPn" min="1" max="20" step="0.01" value="9.12" />
+            </div>
+            <input type="range" id="shP" min="1" max="20" step="0.01" value="9.12" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="shW">India's share of all world goods exports (%)</label>
+              <input type="number" id="shW" min="0.5" max="5" step="0.01" value="1.75" />
+            </div>
+            <input type="range" id="shWr" min="0.5" max="5" step="0.01" value="1.75" />
+          </div>
+
+          <div class="formula-box">
+            <span id="rcaFormulaText">RCA = 9.12% ÷ 1.75% = <strong>5.20</strong></span>
+            <span class="badge-strong" id="rcaStrengthBadge">Strong (&gt;4)</span>
+          </div>
+          <p class="footnote" id="rcaBaseNote">At the 2025 ITC Trade Map baseline (9.1165% ÷ 1.753%), unrounded RCA = 5.20.</p>
+
+          <hr class="soft-divider" />
+
+          <h3>Craftsmanship value-add premium</h3>
+          <p class="card-sub">Handcrafted bridal &amp; diamond-studded pieces earn 1.70× the Top-9 exporter average ($62.26/g).</p>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="indUv">India global unit value ($ / g)</label>
+              <input type="number" id="indUvn" min="50" max="200" step="0.5" value="106.06" />
+            </div>
+            <input type="range" id="indUv" min="50" max="200" step="0.5" value="106.06" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="worldUv">Top-9 exporter weighted avg ($ / g)</label>
+              <input type="number" id="worldUvn" min="30" max="120" step="0.5" value="62.26" />
+            </div>
+            <input type="range" id="worldUv" min="30" max="120" step="0.5" value="62.26" />
+          </div>
+
+          <div class="formula-box">
+            <span id="uvFormulaText">$106.06/g ÷ $62.26/g = <strong>1.70×</strong> value-add edge</span>
+            <span class="badge-gold" id="ukPremiumNote">UK FOB: $131.5/g (+24%)</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Top Rivals by Basket Overlap (ESI vs. India, 2025)</h3>
+          <p class="card-sub">Chapter 71 Export Similarity Index (HS-6, 0–100 scale) — why the biggest exporter is not our closest rival.</p>
+
+          <div class="esi-bars">
+            <div class="esi-row">
+              <div class="esi-meta">
+                <strong>Italy</strong>
+                <span>#3 Exp: $12.24B · 38% jew. in Ch. 71</span>
+              </div>
+              <div class="esi-track">
+                <div class="esi-fill primary" style="width: 47.6%"></div>
+              </div>
+              <div class="esi-val">47.6 <small>#1 rival</small></div>
+            </div>
+
+            <div class="esi-row">
+              <div class="esi-meta">
+                <strong>Türkiye</strong>
+                <span>#7 Exp: $9.53B · 71.3% jew. in Ch. 71</span>
+              </div>
+              <div class="esi-track">
+                <div class="esi-fill burnt" style="width: 46.6%"></div>
+              </div>
+              <div class="esi-val">46.6 <small>#2 rival</small></div>
+            </div>
+
+            <div class="esi-row">
+              <div class="esi-meta">
+                <strong>China</strong>
+                <span>#4 Exp: $12.10B · 23.6% jew. in Ch. 71</span>
+              </div>
+              <div class="esi-track">
+                <div class="esi-fill amber" style="width: 30.9%"></div>
+              </div>
+              <div class="esi-val">30.9 <small>#3 rival</small></div>
+            </div>
+
+            <div class="esi-row">
+              <div class="esi-meta">
+                <strong>Switzerland</strong>
+                <span>#1 Exp: $15.19B · 81.2% unwrought bullion</span>
+              </div>
+              <div class="esi-track">
+                <div class="esi-fill slate" style="width: 11.3%"></div>
+              </div>
+              <div class="esi-val">11.3 <small>low overlap</small></div>
+            </div>
+          </div>
+
+          <div class="callout-list">
+            <h4>Why Biggest Exporter ≠ Closest Rival (Export Similarity Insight)</h4>
+            <ul>
+              <li><strong>#1 Italy (ESI 47.6) &amp; #2 Türkiye (ESI 46.6):</strong> Closest structural rivals; Türkiye ranks #7 in total value ($9.53B) yet #2 in basket overlap because <strong>71.3%</strong> of its Ch. 71 exports are HS 711319.</li>
+              <li><strong>#3 China (ESI 30.9):</strong> 23.6% of Ch. 71 in HS 711319 ($12.10B); competes in studded &amp; fine segments.</li>
+              <li><strong>Switzerland Outlier (ESI 11.3):</strong> #1 global exporter ($15.19B), but <strong>81.2%</strong> of its Ch. 71 basket is unwrought gold bullion (HS 710812), not retail jewellery.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: PICK THE MARKET -->
+    <section id="panel-markets" class="step-panel" role="tabpanel">
+      <div class="section-head">
+        <div class="step-kicker">Step 3 · Where to Launch</div>
+        <h2>Score the 5 shortlisted markets</h2>
+        <p class="section-lead">
+          Adjust the 6 pre-scoring criteria weights or switch between our 3 strategic profiles. The United Kingdom is the only market in the Top 2 across all 3 profiles.
+        </p>
+      </div>
+
+      <div class="card preset-bar-card">
+        <div class="preset-bar">
+          <div>
+            <span class="preset-label">Strategic Weight Profiles:</span>
+            <button type="button" class="preset-btn active" data-preset="base">Base (Balanced)</button>
+            <button type="button" class="preset-btn" data-preset="risk">Risk &amp; Access-First</button>
+            <button type="button" class="preset-btn" data-preset="growth">Size &amp; Growth-Seeker</button>
+          </div>
+          <div class="winner-banner" id="marketWinnerBanner">
+            <strong>United Kingdom</strong> wins with <strong>4.15</strong> / 5 <span class="planb-tag">Plan B: UAE (3.80)</span>
+          </div>
+        </div>
+
+        <div class="weights-grid">
+          <div class="weight-item">
+            <div class="control-head">
+              <label for="w0">2025 Imports (Size)</label>
+              <span class="weight-pct" id="w0Pct">20%</span>
+            </div>
+            <input type="range" id="w0" min="0" max="50" step="5" value="20" />
+          </div>
+          <div class="weight-item">
+            <div class="control-head">
+              <label for="w1">5Y Growth</label>
+              <span class="weight-pct" id="w1Pct">15%</span>
+            </div>
+            <input type="range" id="w1" min="0" max="50" step="5" value="15" />
+          </div>
+          <div class="weight-item">
+            <div class="control-head">
+              <label for="w2">India FOB $/g</label>
+              <span class="weight-pct" id="w2Pct">15%</span>
+            </div>
+            <input type="range" id="w2" min="0" max="50" step="5" value="15" />
+          </div>
+          <div class="weight-item">
+            <div class="control-head">
+              <label for="w3">India Share</label>
+              <span class="weight-pct" id="w3Pct">15%</span>
+            </div>
+            <input type="range" id="w3" min="0" max="50" step="5" value="15" />
+          </div>
+          <div class="weight-item">
+            <div class="control-head">
+              <label for="w4">Market Access (Tariff+NTM)</label>
+              <span class="weight-pct" id="w4Pct">15%</span>
+            </div>
+            <input type="range" id="w4" min="0" max="50" step="5" value="15" />
+          </div>
+          <div class="weight-item">
+            <div class="control-head">
+              <label for="w5">End-Market &amp; Route Risk</label>
+              <span class="weight-pct" id="w5Pct">20%</span>
+            </div>
+            <input type="range" id="w5" min="0" max="50" step="5" value="20" />
+          </div>
+        </div>
+        <div class="weight-sum-note" id="weightSumNote">
+          Active normalized weights: 20% Size / 15% Growth / 15% Price / 15% Share / 15% Access / 20% Risk (Total = 100%)
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>Live Weighted Market Ranking (1–5 Scale)</h3>
+          <div id="marketBarChart" class="market-bars"></div>
+
+          <div class="callout-list compact">
+            <h4>Why United Kingdom Wins (and Why USA Was Cut)</h4>
+            <ul>
+              <li><strong>Top-2 Stability:</strong> UK ranks <strong>#1</strong> in Base (4.15) &amp; Risk-First (4.35), and <strong>#2</strong> even in Size &amp; Growth-Seeker (3.80) — UAE drops to #5 (3.30) when route risk &amp; 13 NTMs are prioritized.</li>
+              <li><strong>Open Market &amp; #2 Foreign Rank:</strong> $3.36B import market with low supplier concentration (HHI = 0.36). India is #2 foreign supplier ($457.3M UK CIF, 13.6% share) behind UAE re-exports ($527.1M), beating France ($355.0M) &amp; Italy ($284.6M).</li>
+              <li><strong>High Realization &amp; Diversification:</strong> $131.5/g FOB in UK (+24% vs. global avg) while cutting dependence on UAE/USA (72.5%).</li>
+              <li><strong>Bilateral Mirror Check:</strong> UK reports $457.3M CIF imports vs. India's $394.5M FOB exports (+$62.8M / +15.9% gap due to CIF insurance/freight &amp; Dubai routing).</li>
+              <li><strong>USA Cut Early:</strong> Excluded despite $10.17B size due to −1% 5Y / −20% 2Y contraction.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>5-Market Evidence &amp; Pre-Scoring Matrix</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Market</th>
+                  <th class="num">2025 Imp</th>
+                  <th class="num">5Y Gr</th>
+                  <th class="num">Ind $/g</th>
+                  <th class="num">Ind Sh.</th>
+                  <th>Access</th>
+                  <th>Risk</th>
+                  <th class="num">Score</th>
+                </tr>
+              </thead>
+              <tbody id="marketEvidenceBody"></tbody>
+            </table>
+          </div>
+          <p class="footnote">
+            <strong>Scoring Rules:</strong> Size (&lt;$1.5B=1 to ≥$10B=5) · 5Y Growth (&lt;0%=1 to ≥15%=5) · India FOB $/g (&lt;$90=1 to ≥$130=5) · India Share (&lt;2%=1 to ≥20%=5) · Access (MacMap tariff + NTM count; *UK 2% MacMap MFN → 0% Jul 2026 CETA, 0 NTMs; UAE 0% CEPA but 13 NTMs) · Risk (Direct consumer mkt &amp; safe air route=5 vs. Gulf re-export hub + 51% concentration=2).
+          </p>
+
+          <hr class="soft-divider" />
+          <h4>Robustness Check Across All 3 Strategic Profiles</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Profile</th>
+                  <th>Weights (Sz/Gr/UV/Sh/Ac/Rk)</th>
+                  <th>#1 Rank</th>
+                  <th>#2 Rank</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1. Base (Balanced)</td>
+                  <td>20 / 15 / 15 / 15 / 15 / 20</td>
+                  <td><strong>UK (4.15)</strong></td>
+                  <td>UAE (3.80)</td>
+                </tr>
+                <tr>
+                  <td>2. Risk &amp; Access-First</td>
+                  <td>10 / 10 / 15 / 10 / 25 / 30</td>
+                  <td><strong>UK (4.35)</strong></td>
+                  <td>Malaysia (3.85)</td>
+                </tr>
+                <tr>
+                  <td>3. Size &amp; Growth-Seeker</td>
+                  <td>35 / 25 / 10 / 15 / 10 / 5</td>
+                  <td>UAE (4.45)</td>
+                  <td><strong>UK (3.80)</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: HOW MUCH -->
+    <section id="panel-volume" class="step-panel" role="tabpanel">
+      <div class="section-head">
+        <div class="step-kicker">Step 4 · Bottom-Up Capacity vs. Top-Down Sanity Check</div>
+        <h2>How much can we sell in Year 1?</h2>
+        <p class="section-lead">
+          Calibrate our weekly artisanal workshop output, active export weeks, and B2B wholesale FOB price per 10g piece — then check realism against total market imports.
+        </p>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>Bottom-Up: Year-1 Capacity &amp; Revenue Plan</h3>
+          <p class="card-sub">SKU: 10g 22K Unstudded — Handcrafted 916 gold bridal/heritage (HS 7113.19.11), 100% B2B wholesale FOB.</p>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="pcsWk">Pieces shipped per week</label>
+              <input type="number" id="pcsWkn" min="10" max="100" step="1" value="35" />
+            </div>
+            <input type="range" id="pcsWk" min="10" max="100" step="1" value="35" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="wks">Active weeks per year (4-wk audit/festive buffer at 48)</label>
+              <input type="number" id="wksn" min="20" max="52" step="1" value="48" />
+            </div>
+            <input type="range" id="wks" min="20" max="52" step="1" value="48" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="gramsPc">Average piece weight (grams)</label>
+              <input type="number" id="gramsPcn" min="5" max="25" step="0.5" value="10" />
+            </div>
+            <input type="range" id="gramsPc" min="5" max="25" step="0.5" value="10" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="fobPrice">FOB selling price per piece (US$)</label>
+              <input type="number" id="fobPricen" min="500" max="2500" step="10" value="1150" />
+            </div>
+            <input type="range" id="fobPrice" min="500" max="2500" step="10" value="1150" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="fxRate">Exchange rate (₹ per US$)</label>
+              <input type="number" id="fxRaten" min="75" max="95" step="0.1" value="86" />
+            </div>
+            <input type="range" id="fxRate" min="75" max="95" step="0.1" value="86" />
+          </div>
+
+          <div class="formula-box column-box">
+            <div id="volFormulaLine1">35 pcs/wk × 48 wks = <strong>1,680 pcs</strong> (16.8 kg)</div>
+            <div id="volFormulaLine2">1,680 pcs × $1,150 = <strong>$1,932,000</strong> ($1.93M ≈ ₹16.62 cr)</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Top-Down Market Share Sanity Check</h3>
+          <p class="card-sub">Checking our Year-1 FOB plan against total imports and India's existing footprint in <strong id="sanityMarketName">United Kingdom</strong>.</p>
+
+          <div class="sanity-kpi-grid">
+            <div class="sanity-box">
+              <span class="kpi-label">Target Market 2025 Imports</span>
+              <span class="sanity-val" id="sanityMktImports">$3.36B</span>
+            </div>
+            <div class="sanity-box">
+              <span class="kpi-label">India's Current Footprint</span>
+              <span class="sanity-val" id="sanityIndiaExports">$457.3M (13.6%)</span>
+            </div>
+            <div class="sanity-box">
+              <span class="kpi-label">Implied $/g Realization</span>
+              <span class="sanity-val gold" id="sanityPerGram">$115.0 / g</span>
+            </div>
+            <div class="sanity-box">
+              <span class="kpi-label">India FOB Benchmark in Mkt</span>
+              <span class="sanity-val" id="sanityBenchPerGram">$131.5 / g</span>
+            </div>
+          </div>
+
+          <div class="share-gauge-card">
+            <div class="share-big" id="sanityMktShare">0.057%</div>
+            <div class="share-desc" id="sanityShareDesc">
+              of UK HS 711319 imports (0.42% of India's $457.3M exports to the UK)
+            </div>
+            <div class="share-verdict" id="sanityVerdict">
+              Conservative &amp; realistic B2B launch — requires less than 1 in 200 of India's existing UK jewellery shipments.
+            </div>
+          </div>
+
+          <div class="callout-list compact">
+            <h4>Price Calibration Check</h4>
+            <p id="priceCalibText">
+              At <strong>$115.0/g</strong> ($1,150 for 10g), our B2B wholesale FOB sits comfortably between India's global average ($106.1/g) and India's UK FOB benchmark ($131.5/g), leaving healthy wholesale headroom for Hatton Garden &amp; Wembley buyers.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 5: MONEY & RISK -->
+    <section id="panel-money" class="step-panel" role="tabpanel">
+      <div class="section-head">
+        <div class="step-kicker">Step 5 · Unit Economics, Break-Even &amp; Stress Tests</div>
+        <h2>Money, margin &amp; downside resilience</h2>
+        <p class="section-lead">
+          Adjust bullion/stone input, making &amp; armoured air cargo costs, and annual SEEPZ/UK compliance overheads to watch break-even and both pessimistic stress tests update live.
+        </p>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>Unit Cost Structure &amp; Annual Fixed Costs</h3>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="costBullion">22K bullion input ($ / pc · hedged back-to-back via GML)</label>
+              <input type="number" id="costBullionn" min="400" max="1800" step="10" value="880" />
+            </div>
+            <input type="range" id="costBullion" min="400" max="1800" step="10" value="880" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="costMaking">Making, UK assay &amp; Brink's air cargo ($ / pc)</label>
+              <input type="number" id="costMakingn" min="40" max="300" step="5" value="120" />
+            </div>
+            <input type="range" id="costMaking" min="40" max="300" step="5" value="120" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="fixedCost">Annual fixed costs ($k / yr · SEEPZ, CAD, Assay/RJC, Fair)</label>
+              <input type="number" id="fixedCostn" min="40" max="300" step="5" value="120" />
+            </div>
+            <input type="range" id="fixedCost" min="40" max="300" step="5" value="120" />
+          </div>
+
+          <div class="econ-summary-grid">
+            <div class="econ-tile">
+              <span>Total Variable Cost</span>
+              <strong id="econVarCost">$1,000 / pc</strong>
+              <small id="econVarPct">87.0% of FOB</small>
+            </div>
+            <div class="econ-tile">
+              <span>Contribution Margin</span>
+              <strong class="green" id="econMargin">$150 / pc</strong>
+              <small id="econMarginPct">13.0% of FOB</small>
+            </div>
+            <div class="econ-tile">
+              <span>Break-Even Volume</span>
+              <strong class="gold" id="econBePcs">800 pcs</strong>
+              <small id="econBeNote">47.6% of plan ($920k)</small>
+            </div>
+            <div class="econ-tile">
+              <span>Safety Cushion</span>
+              <strong id="econCushion">+880 pcs</strong>
+              <small id="econBaseProfit">Base Profit: +$132,000</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Live Break-Even &amp; Stress Profit Charts</h3>
+          <p class="card-sub" id="beHoverHint">Hover or tap across the Break-Even chart to inspect volume, revenue, total cost &amp; profit.</p>
+          <div class="charts-pair">
+            <div class="chart-box">
+              <div class="chart-title" id="beChartTitle">Break-Even Analysis (47.6% of Plan)</div>
+              <svg id="breakEvenSvg" viewBox="0 0 480 215" role="img" aria-label="Interactive break-even line chart"></svg>
+            </div>
+            <div class="chart-box">
+              <div class="chart-title">Year-1 Net Profit ($k)</div>
+              <svg id="stressBarSvg" viewBox="0 0 480 185" role="img" aria-label="Year-1 net profit stress test bar chart"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.25rem;">
+        <h3>Pessimistic Stress Tests (Downside Resilience)</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Shock Drivers</th>
+                <th class="num">Volume</th>
+                <th class="num">Margin / pc</th>
+                <th class="num">Net Profit</th>
+              </tr>
+            </thead>
+            <tbody id="stressTableBody"></tbody>
+          </table>
+        </div>
+        <p class="footnote" id="stressTakeaway">
+          Takeaway: Cushion of 880 pieces above break-even absorbs a 25% volume drop + $40/pc cost spike profitably (+$18.6k). Only a simultaneous 35% volume crash and 2% duty/assay shock turns negative (−$5.3k), triggering Plan B.
+        </p>
+      </div>
+    </section>
+
+    <!-- STEP 6: CAN WE GET IN? -->
+    <section id="panel-access" class="step-panel" role="tabpanel">
+      <div class="section-head">
+        <div class="step-kicker">Step 6 · Market Access, Logistics &amp; Execution Plan</div>
+        <h2>Can we get in — and are we ready for the border?</h2>
+        <p class="section-lead">
+          Inspect MacMap 2026 tariffs vs. top rivals, statutory non-tariff rules, our Mumbai → London Heathrow armoured air route, Plan B triggers, and border readiness.
+        </p>
+      </div>
+
+      <div class="market-pill-bar" role="group" aria-label="Select market access brief">
+        <span class="preset-label">Inspect Market Access Brief:</span>
+        <button type="button" class="access-mkt-btn active" data-mkt="uk">United Kingdom (Primary)</button>
+        <button type="button" class="access-mkt-btn" data-mkt="uae">UAE (Plan B)</button>
+        <button type="button" class="access-mkt-btn" data-mkt="malaysia">Malaysia</button>
+        <button type="button" class="access-mkt-btn" data-mkt="singapore">Singapore</button>
+        <button type="button" class="access-mkt-btn" data-mkt="hk">Hong Kong</button>
+      </div>
+
+      <div class="two-col">
+        <div class="card" id="accessBriefCard"></div>
+
+        <div class="card">
+          <div class="checklist-header">
+            <div>
+              <h3>Border &amp; Launch Readiness Checklist</h3>
+              <p class="card-sub">Tick off completed compliance, hedging &amp; logistics gates to update the export manifest.</p>
+            </div>
+            <div class="ready-pill" id="localReadyBadge">Ready: 0%</div>
+          </div>
+
+          <div class="checklist" id="readinessChecklist">
+            <label class="check-item"><input type="checkbox" data-check="0" /> <span><strong>IEC, GJEPC &amp; SEEPZ / BDB</strong> customs vault registration active</span></label>
+            <label class="check-item"><input type="checkbox" data-check="1" /> <span><strong>Gold Metal Loan (GML)</strong> 100% back-to-back bullion hedging line approved</span></label>
+            <label class="check-item"><input type="checkbox" data-check="2" /> <span><strong>UK Hallmarking Act 1973</strong> pre-hallmarking slot via Mumbai UK Assay sub-office (916 fineness &gt;1g)</span></label>
+            <label class="check-item"><input type="checkbox" data-check="3" /> <span><strong>UK REACH gold alloy test</strong> (nickel release, cadmium &amp; lead compliance)</span></label>
+            <label class="check-item"><input type="checkbox" data-check="4" /> <span><strong>India–UK CETA Certificate of Origin</strong> &amp; digital BOM origin ledger</span></label>
+            <label class="check-item"><input type="checkbox" data-check="5" /> <span><strong>RJC/AML provenance audit</strong> &amp; 7113.19.11 unstudded classification (avoids Kimberley Process delays)</span></label>
+            <label class="check-item"><input type="checkbox" data-check="6" /> <span><strong>Direct BOM → LHR armoured air cargo</strong> slot booked (Brink's / Malca-Amit)</span></label>
+            <label class="check-item"><input type="checkbox" data-check="7" /> <span><strong>B2B wholesale FOB contract</strong> &amp; Hatton Garden / Wembley bonded vault clearance set</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-top: 1.25rem;">
+        <div class="card">
+          <h3>Logistics Route: Direct Armoured Air Cargo (Bypasses Gulf Chokepoints)</h3>
+          <div class="route-steps">
+            <div class="route-node">
+              <div class="route-badge">1</div>
+              <div>
+                <strong>ORIGIN VAULT (MUMBAI)</strong>
+                <p>SEEPZ / BDB customs vault; pre-hallmarking via Mumbai UK Assay sub-office.</p>
+              </div>
+            </div>
+            <div class="route-node">
+              <div class="route-badge">2</div>
+              <div>
+                <strong>DIRECT AIR (48–72 HRS)</strong>
+                <p>Direct BOM → London Heathrow (LHR) via Brink's / Malca-Amit; avoids Strait of Hormuz &amp; Red Sea.</p>
+              </div>
+            </div>
+            <div class="route-node">
+              <div class="route-badge">3</div>
+              <div>
+                <strong>UK CLEARANCE &amp; B2B</strong>
+                <p>LHR bonded vault → CETA CoO &amp; UK REACH check → Hatton Garden / Wembley delivery.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Execution Risks, Mitigants &amp; Plan B Triggers</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Risk Trigger</th>
+                  <th>Primary Mitigation</th>
+                  <th>Contingency / Plan B</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Bullion Spike (±20%)</strong></td>
+                  <td>100% Gold Metal Loan (GML) back-to-back hedging at order lock</td>
+                  <td>Shift mix to lighter 8g 22K unstudded SKUs</td>
+                </tr>
+                <tr>
+                  <td><strong>UK Assay / CETA Delay</strong></td>
+                  <td>Pre-hallmark in Mumbai + digital BOM origin ledger</td>
+                  <td>2% MFN duty absorbed while CoO clears</td>
+                </tr>
+                <tr>
+                  <td><strong>UK Demand Slowdown</strong></td>
+                  <td>Flexible 48-wk artisan batch scheduling</td>
+                  <td>Reallocate capacity to UAE (0% CEPA) or Singapore (0% MFN)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>Siddharth Shivam (DM271078) · Trade Analytics: Export Business Model · 22K Gold Jewellery (HS 7113.19 / 7113.19.11)</div>
+      <div>Sources: ITC Trade Map (2025 Direct Customs Data) &amp; ITC MacMap (2026 Tariff/NTM Schedule). Verify live tariff schedules in MacMap prior to commercial shipment.</div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
